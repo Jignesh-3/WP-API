@@ -1,0 +1,25 @@
+# Environment & Secrets (CRITICAL - never push to GitHub)
+.env
+.env.*
+*.env
+
+# Python Virtual Environment
+venv/
+.venv/
+env/
+
+# Python Cache & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
