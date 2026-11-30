@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from config import Settings, get_settings
 from database import AsyncSessionLocal, Base, engine, get_db
+from instagram_router import router as instagram_router
+
 from models import CampaignNotificationLog, Creator
 from schemas import (
     CampaignLaunchRequest,
@@ -39,6 +41,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(instagram_router)
 
 def verify_internal_api_key(
     x_api_key: str | None = Header(default=None),

@@ -32,6 +32,18 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # --- New Instagram Comment-to-DM Settings ---
+    INSTAGRAM_ACCESS_TOKEN: str = ""
+    INSTAGRAM_VERIFY_TOKEN: str = "gyc_ig_webhook_secret_2026"
+    INSTAGRAM_GRAPH_HOST: str = "https://graph.instagram.com"
+    INSTAGRAM_DM_TEXT: str = (
+        "Hey! Thanks for commenting. Here is the link to join GetYouCollab "
+        "and explore active brand campaigns: https://getyoucollab.com"
+    )
+    INSTAGRAM_TRIGGER_KEYWORDS: str = ""  # Comma-separated e.g. "link,collab,apply" (leave empty to reply to ALL comments)
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
 
 
 
