@@ -7,7 +7,10 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import DeclarativeBase
 from config import get_settings
 
+
+
 settings = get_settings()
+
 import ssl
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
@@ -16,8 +19,12 @@ from config import get_settings
 settings = get_settings()
 
 connect_args = {}
-if "tidbcloud.com" in settings.DATABASE_URL:
-    ssl_context = ssl.create_default_context()
+if "127.0.0.1" not in settings.DATABASE_URL and "localhost" not in settings.DATABASE_URL:
+    try:
+        import certifi
+        ssl_context = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ssl_context = ssl.create_default_context()
     connect_args["ssl"] = ssl_context
 
 engine = create_async_engine(
