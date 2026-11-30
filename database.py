@@ -8,6 +8,38 @@ from sqlalchemy.orm import DeclarativeBase
 from config import get_settings
 
 settings = get_settings()
+import ssl
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import declarative_base
+from config import get_settings
+
+settings = get_settings()
+
+connect_args = {}
+if "tidbcloud.com" in settings.DATABASE_URL:
+    ssl_context = ssl.create_default_context()
+    connect_args["ssl"] = ssl_context
+
+engine = create_async_engine(
+    settings.DATABASE_URL,
+    echo=False,
+    pool_pre_ping=True,
+    pool_recycle=300,
+    connect_args=connect_args,
+)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
+
+Base = declarative_base()
+
+
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        yield session
 
 engine = create_async_engine(
     settings.DATABASE_URL,
