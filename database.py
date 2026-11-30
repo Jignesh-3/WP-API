@@ -1,4 +1,3 @@
-import os
 import ssl
 from collections.abc import AsyncGenerator
 from sqlalchemy.engine import URL
@@ -12,15 +11,14 @@ from config import get_settings
 
 settings = get_settings()
 
-tidb_host = os.getenv("TIDB_HOST", "").strip()
-if tidb_host:
+if settings.TIDB_HOST.strip():
     db_url = URL.create(
         drivername="mysql+aiomysql",
-        username=os.getenv("TIDB_USER", "").strip(),
-        password=os.getenv("TIDB_PASSWORD", "").strip(),
-        host=tidb_host,
+        username=settings.TIDB_USER.strip(),
+        password=settings.TIDB_PASSWORD.strip(),
+        host=settings.TIDB_HOST.strip(),
         port=4000,
-        database=os.getenv("TIDB_DB", "test").strip(),
+        database=settings.TIDB_DB.strip() or "test",
     )
 else:
     db_url = settings.DATABASE_URL
