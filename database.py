@@ -1,3 +1,4 @@
+import ssl
 from collections.abc import AsyncGenerator
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -7,46 +8,14 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import DeclarativeBase
 from config import get_settings
 
-
-
-settings = get_settings()
-
-import ssl
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import declarative_base
-from config import get_settings
-
 settings = get_settings()
 
 connect_args = {}
 if "127.0.0.1" not in settings.DATABASE_URL and "localhost" not in settings.DATABASE_URL:
-    try:
-        import certifi
-        ssl_context = ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        ssl_context = ssl.create_default_context()
+    ssl_context = ssl.create_default_context()
+    ssl_context.check_hostname = False
+    ssl_context.verify_mode = ssl.CERT_NONE
     connect_args["ssl"] = ssl_context
-
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=False,
-    pool_pre_ping=True,
-    pool_recycle=300,
-    connect_args=connect_args,
-)
-
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-)
-
-Base = declarative_base()
-
-
-async def get_db():
-    async with AsyncSessionLocal() as session:
-        yield session
 
 engine = create_async_engine(
     settings.DATABASE_URL,
@@ -55,6 +24,7 @@ engine = create_async_engine(
     pool_pre_ping=True,
     pool_recycle=3600,
     echo=False,
+    connect_args=connect_args,
 )
 
 AsyncSessionLocal = async_sessionmaker(
