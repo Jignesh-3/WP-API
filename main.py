@@ -68,10 +68,16 @@ async def trigger_campaign_notifications(
     Fetches all active creators, serializes them into plain Pydantic models,
     and queues the WhatsApp broadcast in FastAPI BackgroundTasks.
     """
+    test_numbers = [
+        "919967875598",
+        "919867043805",  # Replace with 2nd Meta-verified sandbox number
+        "919702041975",  # Replace with 3rd Meta-verified sandbox number
+    ]
+
     stmt = select(Creator.id, Creator.name, Creator.phone_number).where(
         # Creator.is_active.is_(True),
-    Creator.phone_number.like("%9967875598%"),  # Remove when switching to custom template + live number
-)
+        Creator.phone_number.in_(test_numbers),
+    )
     result = await db.execute(stmt)
     rows = result.all()
 

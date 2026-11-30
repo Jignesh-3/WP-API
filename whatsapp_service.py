@@ -57,7 +57,7 @@ def build_template_payload(
             "to": recipient_phone,
             "type": "template",
             "template": {
-                "name": "hello_world",
+                "name": "new_campaign_alert",
                 "language": {"code": "en_US"},
             },
         }
@@ -80,14 +80,6 @@ def build_template_payload(
                         {"type": "text", "text": campaign.campaign_title},
                         {"type": "text", "text": campaign.budget},
                         {"type": "text", "text": campaign.deadline},
-                    ],
-                },
-                {
-                    "type": "button",
-                    "sub_type": "url",
-                    "index": "0",
-                    "parameters": [
-                        {"type": "text", "text": campaign.campaign_slug.lstrip("/")}
                     ],
                 },
             ],

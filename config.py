@@ -11,8 +11,8 @@ class Settings(BaseSettings):
     META_API_VERSION: str = "v21.0"
     META_PHONE_NUMBER_ID: str
     META_ACCESS_TOKEN: str
-    WHATSAPP_TEMPLATE_NAME: str = "hello_world"
-    WHATSAPP_TEMPLATE_LANG: str = "en_US"
+    WHATSAPP_TEMPLATE_NAME: str = "new_campaign_alert"
+    WHATSAPP_TEMPLATE_LANG: str = "en"
 
     MAX_CONCURRENT_REQUESTS: int = 25
     HTTP_TIMEOUT_SECONDS: float = 15.0
