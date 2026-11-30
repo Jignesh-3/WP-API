@@ -24,7 +24,7 @@ async def send_private_reply(comment_id: str, username: str | None = None) -> di
         logger.error("INSTAGRAM_ACCESS_TOKEN is missing in .env; skipping DM.")
         return {"status": "skipped", "reason": "missing_token"}
 
-    url = f"{settings.INSTAGRAM_GRAPH_HOST.rstrip('/')}/v21.0/me/messages"
+    url = f"{settings.INSTAGRAM_GRAPH_HOST}/{settings.META_API_VERSION}/17841435378978993/messages"
     headers = {
         "Authorization": f"Bearer {settings.INSTAGRAM_ACCESS_TOKEN}",
         "Content-Type": "application/json",
