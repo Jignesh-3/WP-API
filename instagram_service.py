@@ -30,9 +30,24 @@ async def send_private_reply(comment_id: str, username: str | None = None) -> di
         "Content-Type": "application/json",
     }
     payload = {
-        "recipient": {"comment_id": comment_id},
-        "message": {"text": settings.INSTAGRAM_DM_TEXT},
-    }
+    "recipient": {"comment_id": comment_id},
+    "message": {
+        "attachment": {
+            "type": "template",
+            "payload": {
+                "template_type": "button",
+                "text": "Hey! 👋 Thanks for commenting. Tap below to check out GetYouCollab and apply to brand campaigns:",
+                "buttons": [
+                    {
+                        "type": "web_url",
+                        "url": "https://gyc-crm.onrender.com",
+                        "title": "Visit GetYouCollab",
+                    }
+                ],
+            },
+        }
+    },
+}
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         response = await client.post(url, headers=headers, json=payload)
