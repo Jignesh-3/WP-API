@@ -25,7 +25,7 @@ async def send_private_reply(comment_id: str, username: str | None = None) -> di
         logger.error("INSTAGRAM_ACCESS_TOKEN is missing in .env; skipping DM.")
         return {"status": "skipped", "reason": "missing_token"}
 
-    cta_url = getattr(settings, "INSTAGRAM_CTA_URL", "https://gyc-crm.onrender.com").strip()
+    cta_url = getattr(settings, "INSTAGRAM_CTA_URL", "https://getyoucollab.com").strip()
     greeting = f"Hey @{username}! 👋" if username else "Hey! 👋"
 
     url = f"{settings.INSTAGRAM_GRAPH_HOST}/{settings.META_API_VERSION}/17841435378978993/messages"

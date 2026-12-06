@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     # --- Instagram Comment-to-DM Settings ---
     INSTAGRAM_ACCESS_TOKEN: str = ""
     INSTAGRAM_VERIFY_TOKEN: str = "gyc_ig_webhook_secret_2026"
-    INSTAGRAM_GRAPH_HOST: str = "https://graph.instagram.com"
+    INSTAGRAM_GRAPH_HOST: str = "https://graph.facebook.com"
     INSTAGRAM_DM_TEXT: str = (
         "Hey! Thanks for commenting. Here is the link to join GetYouCollab "
         "and explore active brand campaigns: https://getyoucollab.com"
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     )
 INTERNAL_API_KEY: str = ""
 META_APP_SECRET: str = ""
-INSTAGRAM_CTA_URL: str = "https://gyc-crm.onrender.com"
+INSTAGRAM_CTA_URL: str = "https://getyoucollab.com"
 
 @lru_cache
 def get_settings() -> Settings:
