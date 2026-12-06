@@ -45,7 +45,9 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
-
+INTERNAL_API_KEY: str = ""
+META_APP_SECRET: str = ""
+INSTAGRAM_CTA_URL: str = "https://gyc-crm.onrender.com"
 
 @lru_cache
 def get_settings() -> Settings:

@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 import logging
+import os
+import secrets
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +22,8 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 
+IS_PROD = os.getenv("ENV", "development").lower() == "production"
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,20 +43,30 @@ app = FastAPI(
     title="Creator Campaign WhatsApp Notifier",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if IS_PROD else "/docs",
+    redoc_url=None if IS_PROD else "/redoc",
+    openapi_url=None if IS_PROD else "/openapi.json",
 )
 
 app.include_router(instagram_router)
+
 
 def verify_internal_api_key(
     x_api_key: str | None = Header(default=None),
     settings: Settings = Depends(get_settings),
 ) -> None:
-    return  # Temporary bypass for local testing
-    if settings.INTERNAL_API_KEY and x_api_key != settings.INTERNAL_API_KEY:
+    expected_key = (settings.INTERNAL_API_KEY or "").strip()
+    if not expected_key:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Server API key is not configured",
+        )
+    if not x_api_key or not secrets.compare_digest(x_api_key.strip(), expected_key):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or missing X-API-Key header",
         )
+
 
 @app.post(
     "/api/v1/campaigns/notify",
