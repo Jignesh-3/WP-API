@@ -202,12 +202,13 @@ async def create_rule(
 
 @router.get("/rules")
 async def list_rules(
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
 ):
     """List all configured auto-DM rules."""
     _verify_admin_key(x_admin_key)
-    rules = db.query(AutoDMRule).order_by(AutoDMRule.id.desc()).all()
+    result = await db.execute(select(AutoDMRule).order_by(AutoDMRule.id.desc()))
+    rules = result.scalars().all()
     return [
         {
             "id": r.id,
