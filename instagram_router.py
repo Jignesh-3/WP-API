@@ -178,6 +178,8 @@ class RuleCreate(BaseModel):
     reply_message: str
     cta_url: Optional[str] = None
     button_title: Optional[str] = None  # Max 20 chars for Meta button template
+    second_cta_url: Optional[str] = None
+    second_button_title: Optional[str] = None  # Max 20 chars
 
 
 @router.post("/rules")
@@ -195,6 +197,8 @@ async def create_rule(
         reply_message=payload.reply_message.strip(),
         cta_url=payload.cta_url.strip() if payload.cta_url else None,
         button_title=payload.button_title.strip()[:20] if payload.button_title else None,
+        second_cta_url=payload.second_cta_url.strip() if payload.second_cta_url else None,
+        second_button_title=payload.second_button_title.strip()[:20] if payload.second_button_title else None,
     )
     db.add(rule)
     await db.commit()
@@ -220,6 +224,8 @@ async def list_rules(
             "cta_url": r.cta_url,
             "button_title": getattr(r, "button_title", None),
             "is_active": r.is_active,
+            "second_cta_url": getattr(r, "second_cta_url", None),
+            "second_button_title": getattr(r, "second_button_title", None),
         }
         for r in rules
     ]
