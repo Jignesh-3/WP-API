@@ -181,7 +181,7 @@ class RuleCreate(BaseModel):
 @router.post("/rules")
 async def create_rule(
     payload: RuleCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
 ):
     """Create a new per-Reel or global keyword auto-DM rule."""
@@ -195,8 +195,8 @@ async def create_rule(
         button_title=payload.button_title.strip()[:20] if payload.button_title else None,
     )
     db.add(rule)
-    db.commit()
-    db.refresh(rule)
+    await db.commit()
+    await db.refresh(rule)
     return {"status": "created", "rule_id": rule.id}
 
 
