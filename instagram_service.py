@@ -23,8 +23,9 @@ async def send_private_reply(
     reply_message: str | None = None,
     cta_url: str | None = None,
     button_title: str | None = None,
+    second_cta_url: str | None = None,
+    second_button_title: str | None = None,
 ) -> dict:
-    """Send an automated Instagram DM via Private Replies API with dynamic per-Reel content."""
     settings = get_settings()
     token = (settings.INSTAGRAM_ACCESS_TOKEN or "").strip().strip('"').strip("'")
     if not token:
@@ -32,13 +33,30 @@ async def send_private_reply(
         return {"status": "skipped", "reason": "missing_token"}
 
     final_url = (cta_url or getattr(settings, "INSTAGRAM_CTA_URL", "https://getyoucollab.com")).strip()
-    final_button_title = (button_title or "Visit GetYouCollab").strip()[:20]  # Meta button title max ~20 chars
+    final_button_title = (button_title or "Visit GetYouCollab").strip()[:20]
+
+    buttons = [
+        {
+            "type": "web_url",
+            "url": final_url,
+            "title": final_button_title,
+        }
+    ]
+
+    if second_cta_url and second_cta_url.strip():
+        buttons.append(
+            {
+                "type": "web_url",
+                "url": second_cta_url.strip(),
+                "title": (second_button_title or "Learn More").strip()[:20],
+            }
+        )
 
     greeting = f"Hey @{username}! 👋" if username else "Hey! 👋"
     body_text = (
         f"{greeting} {reply_message}"
         if reply_message
-        else f"{greeting} Thanks for commenting. Tap below to check out GetYouCollab and apply to brand campaigns:"
+        else f"{greeting} Thanks for commenting. Tap below to check out GetYouCollab:"
     )
 
     url = f"{settings.INSTAGRAM_GRAPH_HOST}/{settings.META_API_VERSION}/17841435378978993/messages"
@@ -54,13 +72,7 @@ async def send_private_reply(
                 "payload": {
                     "template_type": "button",
                     "text": body_text,
-                    "buttons": [
-                        {
-                            "type": "web_url",
-                            "url": final_url,
-                            "title": final_button_title,
-                        }
-                    ],
+                    "buttons": buttons,
                 },
             }
         },

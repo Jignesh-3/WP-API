@@ -142,12 +142,14 @@ async def handle_instagram_webhook(
                     comment_id,
                 )
                 background_tasks.add_task(
-                    send_private_reply,
-                    comment_id=comment_id,
-                    username=sender_username,
-                    reply_message=rule.reply_message,
-                    cta_url=rule.cta_url,
-                    button_title=getattr(rule, "button_title", None),
+                send_private_reply,
+                comment_id=comment_id,
+                username=sender_username,
+                reply_message=rule.reply_message,
+                cta_url=rule.cta_url,
+                button_title=getattr(rule, "button_title", None),
+                second_cta_url=getattr(rule, "second_cta_url", None),
+                second_button_title=getattr(rule, "second_button_title", None),
                 )
                 queued += 1
                 continue
