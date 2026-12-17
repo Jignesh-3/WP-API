@@ -19,6 +19,8 @@ from fastapi import (
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import get_settings
 from database import get_db
@@ -86,7 +88,7 @@ async def handle_instagram_webhook(
     request: Request,
     background_tasks: BackgroundTasks,
     x_hub_signature_256: str | None = Header(default=None, alias="X-Hub-Signature-256"),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Receives real-time Instagram comment events and triggers per-Reel automated Private Reply DMs."""
     settings = get_settings()
@@ -131,7 +133,7 @@ async def handle_instagram_webhook(
                 continue
 
             # 1. Check DB rules (exact Reel media_id + keyword first, then global keyword)
-            rule = find_matching_rule(db, media_id=media_id or "", comment_text=comment_text)
+            rule = await find_matching_rule(db, media_id=media_id or "", comment_text=comment_text)
             if rule:
                 logger.info(
                     "Matched rule_id=%s for media_id=%s comment_id=%s",
@@ -177,7 +179,7 @@ class RuleCreate(BaseModel):
 
 
 @router.post("/rules")
-def create_rule(
+async def create_rule(
     payload: RuleCreate,
     db: Session = Depends(get_db),
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
@@ -199,7 +201,7 @@ def create_rule(
 
 
 @router.get("/rules")
-def list_rules(
+async def list_rules(
     db: Session = Depends(get_db),
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
 ):
@@ -253,7 +255,7 @@ class RuleUpdate(BaseModel):
 
 
 @router.patch("/rules/{rule_id}")
-def update_rule(
+async def update_rule(
     rule_id: int,
     payload: RuleUpdate,
     db: Session = Depends(get_db),
