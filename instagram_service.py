@@ -6,7 +6,7 @@ logger = logging.getLogger("instagram_dm")
 
 
 def should_trigger_reply(comment_text: str) -> bool:
-    """Check if the comment matches configured keywords (or reply to all if empty)."""
+    """Fallback keyword check (used only if no DB rules match)."""
     settings = get_settings()
     raw_keywords = (settings.INSTAGRAM_TRIGGER_KEYWORDS or "").strip()
     if not raw_keywords:
@@ -17,16 +17,29 @@ def should_trigger_reply(comment_text: str) -> bool:
     return any(kw in normalized_text for kw in keywords)
 
 
-async def send_private_reply(comment_id: str, username: str | None = None) -> dict:
-    """Send an automated Instagram DM to a user via their comment_id (Private Replies API)."""
+async def send_private_reply(
+    comment_id: str,
+    username: str | None = None,
+    reply_message: str | None = None,
+    cta_url: str | None = None,
+    button_title: str | None = None,
+) -> dict:
+    """Send an automated Instagram DM via Private Replies API with dynamic per-Reel content."""
     settings = get_settings()
     token = (settings.INSTAGRAM_ACCESS_TOKEN or "").strip().strip('"').strip("'")
     if not token:
         logger.error("INSTAGRAM_ACCESS_TOKEN is missing in .env; skipping DM.")
         return {"status": "skipped", "reason": "missing_token"}
 
-    cta_url = getattr(settings, "INSTAGRAM_CTA_URL", "https://getyoucollab.com").strip()
+    final_url = (cta_url or getattr(settings, "INSTAGRAM_CTA_URL", "https://getyoucollab.com")).strip()
+    final_button_title = (button_title or "Visit GetYouCollab").strip()[:20]  # Meta button title max ~20 chars
+
     greeting = f"Hey @{username}! 👋" if username else "Hey! 👋"
+    body_text = (
+        f"{greeting} {reply_message}"
+        if reply_message
+        else f"{greeting} Thanks for commenting. Tap below to check out GetYouCollab and apply to brand campaigns:"
+    )
 
     url = f"{settings.INSTAGRAM_GRAPH_HOST}/{settings.META_API_VERSION}/17841435378978993/messages"
     headers = {
@@ -40,15 +53,12 @@ async def send_private_reply(comment_id: str, username: str | None = None) -> di
                 "type": "template",
                 "payload": {
                     "template_type": "button",
-                    "text": (
-                        f"{greeting} Thanks for commenting. "
-                        "Tap below to check out GetYouCollab and apply to brand campaigns:"
-                    ),
+                    "text": body_text,
                     "buttons": [
                         {
                             "type": "web_url",
-                            "url": cta_url,
-                            "title": "Visit GetYouCollab",
+                            "url": final_url,
+                            "title": final_button_title,
                         }
                     ],
                 },

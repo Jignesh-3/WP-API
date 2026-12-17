@@ -2,7 +2,8 @@ from datetime import datetime
 from sqlalchemy import Boolean, DateTime, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
-
+from sqlalchemy import Column, Integer, String, Text, Boolean
+from database import Base  # adjust to your actual Base import
 
 class Creator(Base):
     """
@@ -37,3 +38,17 @@ class CampaignNotificationLog(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+class AutoDMRule(Base):
+    __tablename__ = "auto_dm_rules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    # The exact Instagram Reel/Post ID. Leave NULL for a global keyword rule.
+    media_id = Column(String(64), index=True, nullable=True)
+    # Store lowercase, e.g., "collab", "brand", "link"
+    keyword = Column(String(100), index=True, nullable=False)
+    # The DM text sent to the user
+    reply_message = Column(Text, nullable=False)
+    # Optional CTA link specific to this Reel
+    cta_url = Column(String(500), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
